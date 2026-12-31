@@ -6,8 +6,44 @@ import pc_tools
 HERE=Path(__file__).resolve().parent
 PACK=HERE/'display.json'
 APP=HERE/'cam_app.py'
+REVIEW=HERE/'tuning.py'
+# An explicit profile, even the demo profile, enables a strictly read-only adapter.
+CUSTOM_PROFILE=os.environ.get('JU_TUNING_PROFILE')
+def analysis_only():
+    return CUSTOM_PROFILE is not None
+
+from functools import lru_cache
+from ipaddress import IPv4Address
+
+@lru_cache(maxsize=4)
+def trial_snapshot(profile):
+    from trial_csv import load_trials
+    path=Path(profile) if profile is not None else HERE.parent/'profiles'/'pitch2.json'
+    return load_trials(path, full_precision=True)
+
+def cam_hostname():
+    name=os.environ.get('JU_CAM_HOST','your-cam-hostname')
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.-]{0,61}[A-Za-z0-9]|[A-Za-z0-9]',name):
+        raise ValueError('invalid CAM hostname')
+    return name
+
+def session_source(seconds,gains):
+    if type(seconds) is not int or seconds not in (95,300,900):raise ValueError('duration')
+    if len(gains)!=3 or any(v is not None and type(v) not in (float,int) for v in gains):
+        raise ValueError('source gains')
+    only=analysis_only()
+    data=trial_snapshot(CUSTOM_PROFILE)
+    if not only and (data['device']!='pitch2' or data['synthetic'] or data['allowed']!=[5,9,10,15,20]):
+        raise ValueError('default device mismatch')
+    if only:gains=(None,None,None)
+    payload=json.dumps(data,ensure_ascii=True,allow_nan=False,separators=(',',':'))
+    if len(payload)>24576:raise ValueError('trial summary too large')
+    header=('import json\nJU_DEVICE_HOST='+repr(cam_hostname())+'\nSESSION_SECONDS='+str(seconds)+'\nSOURCE_GAINS='+repr(tuple(gains))+
+            '\nANALYSIS_ONLY='+repr(only)+'\nTUNING_DATA=json.loads('+repr(payload)+')\n')
+    return header.encode('ascii')+REVIEW.read_bytes()+b'\n'+APP.read_bytes()
+
 HDR=struct.Struct('<4sIQII')
-ADDRESS='192.0.2.10'
+ADDRESS=str(IPv4Address(os.environ.get('JU_CAM_ADDRESS','192.0.2.10')))
 PRECHECK={
     'empty busy marker':'empty_busy',
     'CAM busy':'busy','Harness active':'harness','audio busy':'audio','pcm became busy':'audio',
@@ -24,9 +60,11 @@ from cam_app import request_ok as pc_request_ok
 
 def verified_assets():
     for p,h in ((PACK,'c5724ac090c3d38d5373580a79198cdd4c84b37386f3ee39ca11d1b70af071e4'),
-                (APP,'87b3b451821f693d62bc0be704a5a0fa439f9f89a87bea9624785d036a55c81e')):
+                (REVIEW,'41cfce7979154ef6e36af154b8b1415196a527ac95b283a252dcebc9e1be5594'),
+                (APP,'98b4e9562272fe98444d737b5e93011112345db36620f39ecd8dff327b5fae49')):
         if hashlib.sha256(p.read_bytes()).hexdigest()!=h:raise ValueError('app integrity')
     if not __debug__:raise ValueError('optimized interpreter')
+    if analysis_only():return dict(ok=False,reason='analysis_only')
     return pc_tools.current_query('pitch2_source','p2',0)
 def vision_status():
     c=http.client.HTTPConnection('127.0.0.1',4312,timeout=1)
@@ -81,6 +119,7 @@ class Session:
     def __init__(self,seconds,log,mirror=True):
         assert seconds in (95,300,900)
         self.secs=seconds;self.log=log
+        self.review_steps=()
         self.stage='正在检查安装包';self.proc=None
         self.stop=threading.Event();self.closed=threading.Event();self.transport=threading.Event()
         self.lock=threading.Lock();self.clock=None;self.frame=self.meta=None
@@ -107,7 +146,7 @@ class Session:
             if self.stop.is_set():
                 if self.transport.is_set():
                     self.send(b'!');self.log('CANCEL_SENT');return
-            elif (self.begin and self.transport.is_set() and self.meta and not self.terminal
+            elif (not analysis_only() and self.begin and self.transport.is_set() and self.meta and not self.terminal
                   and time.monotonic()>=next_status):
                 next_status=time.monotonic()+.3
                 s=pc_tools.CAR.snapshot()
@@ -164,7 +203,29 @@ class Session:
             try:
                 while self.proc.stdout.read(65536):pass
             except Exception:pass
+    def record_review(self,line):
+        # Match only the constrained facts emitted by the board tool handler.
+        if line=='JU3 TOOL /review_reset':
+            self.review_steps=()
+            return
+        if line=='JU3 TOOL /inspect_trials - - - -':
+            self.review_steps=('已查试验记录',)
+            return
+        goals={'tracking':'跟踪误差','headroom':'指令余量','tail':'P95 误差'}
+        m=re.fullmatch(r'JU3 TOOL /screen_trials (tracking|headroom|tail) ([0-9]{1,2}) - -',line)
+        if m and self.review_steps and int(m[2])<=24:
+            self.review_steps=(self.review_steps[0],f'{goals[m[1]]} · {m[2]} 档符合限制')
+            return
+        marks={'untested':'未测，仅为假设','outside':'范围外','tie':'并列','supported':'有实测支持',
+               'not_best':'存在更优记录','excluded':'超出约束'}
+        m=re.fullmatch(r'JU3 TOOL /audit_candidate - - ([0-9.eE+-]{1,24}) ([a-z_]{1,16})',line)
+        if m and len(self.review_steps)>=2 and m[2] in marks:
+            try:k=float(m[1])
+            except ValueError:return
+            if 0<=k<=1e15:
+                self.review_steps=(*self.review_steps[:2],f'核验 Kp {m[1]} · {marks[m[2]]}')
     def query(self,args):
+        if analysis_only():raise ValueError("analysis only")
         n,tool,key,win=args
         result=pc_tools.current_query(tool,key,int(win))
         self.log('SOURCE_CHECK',tool,key,result.get('source') if result.get('ok') else result.get('reason','unavailable'))
@@ -186,7 +247,7 @@ class Session:
             gains=tuple(defaults.get(k) for k in ('kp','ki','kd'))
             self.log('DEFAULTS_VERIFIED',defaults.get('ok'),self.secs)
             if self.stop.is_set():return
-            code=('SESSION_SECONDS='+str(self.secs)+'\nSOURCE_GAINS='+repr(gains)+'\n').encode('ascii')+APP.read_bytes()
+            code=session_source(self.secs,gains)
             cmd=['ssh.exe','-F','NUL','-T','-o','StrictHostKeyChecking=yes','-o','BatchMode=yes','-o','IdentitiesOnly=yes','-o','ConnectTimeout=6','-o','ServerAliveInterval=5','-o','ServerAliveCountMax=2','-i',str(Path.home()/'.ssh/id_jugong'),'root@'+ADDRESS]
             cmd+=['python3 -I -B -u -c '+shlex.quote("import sys;exec(compile(sys.stdin.buffer.read(%d),'ju_cam','exec'))"%len(code))]
             self.stage='正在连接松果 CAM'
@@ -202,6 +263,7 @@ class Session:
                 try:
                     for raw in proc.stderr:
                         s=raw.decode('utf8','replace').strip()
+                        if s.startswith('JU3 TOOL /'):self.record_review(s)
                         if s.startswith('JU3 ASK '):
                             mt=parse_ask(s)
                             if sent and mt and not self.stop.is_set():self.query(mt.groups())

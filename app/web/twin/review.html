@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'">
+<title>橘工 · 调参实验台</title>
+<style>
+:root{--paper:#f7f6ef;--card:#fffefa;--ink:#143e3c;--muted:#526d68;--light:#dae3dc;--teal:#08796b;--mint:#e2f5eb;--orange:#b9551c;--honey:#fff0db;--mono:Consolas,"SFMono-Regular",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 6% 0%,#e7f4ec,transparent 40%),var(--paper);color:var(--ink);font:16px/1.6 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+button{font:inherit;cursor:pointer;color:inherit;border:0}
+button:focus-visible,summary:focus-visible{outline:3px solid #dd8233;outline-offset:4px}
+button,article,section,p,span,div,td,th,h1,h2,h3{overflow-wrap:anywhere;min-width:0}
+h1,h2,h3,p{margin:0}
+h2{font-size:22px;letter-spacing:.015em;line-height:1.4}
+[hidden]{display:none!important}
+.wrap{max-width:1390px;width:93%;margin:auto;padding:24px 0 36px}
+header,.brand,.heading,.line,.device,.meta,.legend,.count,.workflow,.factHead,.resultN,.scenario .top{display:flex;align-items:center}
+header,.heading,.line,.factHead,.scenario .top{justify-content:space-between;gap:12px}
+header{margin-bottom:19px}
+.brand{gap:12px}
+.brand svg{width:44px;height:44px;flex:none}
+h1{font-size:26px;font-weight:760;letter-spacing:.035em}
+h1 i{display:inline-block;height:22px;width:1px;background:#a5bfb7;margin:0 15px;vertical-align:-3px}
+.tag{border:1px solid #c5dcd0;background:#edf9ee;border-radius:9px;font-size:14px;font-weight:650;color:#19685e;padding:5px 13px}
+.tag.synthetic{background:var(--honey);color:var(--orange);border-color:#efcda5}
+.note{display:flex;gap:16px;align-items:center;padding:12px 19px;border:1px solid #ebd7b6;background:#ffefd5;border-radius:12px;color:#77431e;line-height:1.55}
+.note b{white-space:nowrap;font-size:16px}
+.note p{font-size:15px}
+.note b:before{content:"";display:inline-block;width:9px;height:9px;border:2px solid #b85619;border-radius:50%;margin-right:9px}
+#stage{margin-top:22px}
+.device{gap:18px;flex-wrap:wrap;justify-content:space-between}
+.device strong{font-weight:720;font-size:19px}
+.device small{font-size:14px;color:var(--muted)}
+.meta{gap:14px 24px;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:650;margin-left:6px}
+.heading{margin:22px 0 13px;flex-wrap:wrap}
+.hint,.small{font-size:14px;color:var(--muted)}
+#choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:12px;margin:0 0 16px}
+.scenario{background:var(--card);border:1px solid #cddbd2;border-radius:14px;padding:15px 19px 16px;text-align:left;transition:box-shadow .16s,border-color .16s,background .16s}
+.scenario:hover{border-color:#5b9b8d;box-shadow:0 3px 12px #1735270d}
+.scenario[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal);background:#e4f5ec}
+.scenario .top{font-weight:700;font-size:19px}
+.scenario .top:after{content:"";width:17px;height:17px;border-radius:50%;border:2px solid #bbcec7;flex:none}
+.scenario[aria-pressed=true] .top:after{background:var(--teal);box-shadow:inset 0 0 0 4px #e4f5ec;border-color:var(--teal)}
+.scenario .sub{display:block;color:var(--muted);font-size:14px;margin-top:5px}
+.scenario[aria-pressed=true] .sub{color:#21675c}
+#conclusion{background:#103e3d;color:#f6fff9;display:grid;grid-template-columns:minmax(215px,1fr) 2fr 1.25fr;gap:26px;align-items:center;padding:25px 30px;border-radius:18px;box-shadow:0 9px 30px #1238330c}
+.over{font-size:14px;letter-spacing:.06em;color:#bcdfd4;font-weight:600}
+.outcome{font-size:clamp(39px,4vw,65px);font-weight:760;line-height:1.23;color:#87f2ce;letter-spacing:-.02em;margin-top:5px}
+#conclusion.empty .outcome{font-size:clamp(27px,2.3vw,41px);color:#ffba75}
+#summary{color:#f2fff8;white-space:pre-line;font-size:17px;margin-top:5px}
+.next{border-left:1px solid #5c8079;padding-left:26px}
+.next b{display:block;font-size:27px;color:#ffbf7c;line-height:1.4;margin:4px 0}
+.next p{font-size:14px;color:#d0e2dd}
+.results{margin-top:18px;background:var(--card);border:1px solid #dbe4dc;border-radius:18px;padding:23px 26px 18px}
+.legend{gap:10px 20px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.legend span:before{content:"";display:inline-block;width:15px;height:9px;background:#269c82;margin-right:7px;border-radius:2px;vertical-align:1px}
+.legend .cmd:before{background:#e89246}
+.factHead,.line{flex-wrap:wrap}
+.line{margin:8px 0 14px;align-items:baseline}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(100px,.72fr) minmax(180px,2fr) minmax(180px,2fr) minmax(91px,.72fr) minmax(154px,1.5fr);gap:clamp(13px,1.65vw,29px);align-items:center;padding:15px 17px;border-radius:12px;background:#f6f7f2;border:1px solid transparent}
+.row.head{font-size:14px;color:var(--muted);font-weight:600;background:transparent;padding-top:0;padding-bottom:0;border:0}
+.row.picked{background:#eaf7ee;border:1px solid #acd9c5}
+.row h3{font-size:23px;line-height:1.3}
+.row .detail{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.rate strong,.p95 strong{font-weight:670;font-size:21px;line-height:1.25}
+.rate .line{margin:0 0 8px;gap:3px 8px}
+.track{height:10px;background:#dbe5dd;border-radius:5px;position:relative}
+.track span{display:block;height:100%;border-radius:5px;background:#21957e}
+.peak .track span{background:#e99348}
+.limit{display:block;position:absolute;top:-4px;bottom:-4px;width:2px;background:#873802;border-radius:2px}
+.state{font-size:14px;line-height:1.5;color:var(--muted)}
+.state b{display:inline-block;color:#42635d;padding:2px 0;font-size:15px}
+.picked .state b{color:var(--teal)}
+.held .state b{color:var(--orange)}
+.state ul{margin:3px 0 0;padding:0;list-style:none;font-size:14px}
+.state li+li{margin-top:4px}
+.state li:before{content:"·";margin-right:5px;color:var(--orange);font-weight:700}
+.mobileKey{display:none}
+.guide{margin:17px 0 2px;color:var(--muted);font-size:14px}
+details{border-top:1px solid var(--light);margin-top:17px;padding:13px 0 0}
+summary{cursor:pointer;color:var(--teal);font-size:15px;font-weight:650}
+.table{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right;margin:12px 0 8px;min-width:645px}
+th,td{border-bottom:1px solid var(--light);padding:9px 11px}
+th{color:var(--muted);background:#f5f8f2;font-weight:600}
+th:first-child,td:first-child{text-align:left}
+td:first-child{max-width:260px}
+.flowBox{padding:22px 3px 0}
+.flowBox h2{font-size:18px}
+.workflow{list-style:none;margin:12px 0;padding:0;gap:8px 16px;flex-wrap:wrap;font-size:16px;font-weight:600;color:#216d62}
+.workflow li:not(:last-child):after{content:"→";color:#83a39b;margin-left:16px}
+footer{color:var(--muted);font-size:14px;margin-top:10px}
+#err{font-size:17px;padding:15px;margin-top:20px;color:#7b3619;background:var(--honey)}
+@media(max-width:1050px){.wrap{width:95%}#conclusion{grid-template-columns:1fr 2fr;gap:16px;padding:22px}.next{grid-column:1/-1;border-left:0;border-top:1px solid #578279;padding:13px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:5px 16px}.next b{font-size:23px;margin:0}.results{padding:19px 16px}.row{padding:14px 12px;gap:14px;grid-template-columns:100px 1fr 1fr 80px 1fr}.row h3{font-size:21px}.row.head{font-size:13px}.meta{gap:8px 13px}}
+@media(max-width:830px){.row.head{display:none}.row{grid-template-columns:1fr 1fr;gap:16px;padding:16px}.row h3{display:inline-block}.row .mobileKey{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}.row .rate{grid-row:2}.row .state{grid-column:1/-1;border-top:1px solid #cfded7;padding-top:9px}.p95{display:flex;justify-content:end;align-items:baseline;gap:9px;flex-wrap:wrap}.rate strong,.p95 strong{font-size:19px}.row .detail{font-size:13px}.row .rate .line{margin-bottom:7px}.note{align-items:flex-start;flex-wrap:wrap;gap:2px}.meta{font-size:14px}.device{gap:6px}.heading{gap:5px}}
+@media(max-width:595px){.wrap{width:93%;padding:16px 0 25px}.brand{gap:8px}.brand svg{width:34px;height:34px}h1{font-size:20px}h1 i{height:17px;margin:0 9px}header{gap:6px;flex-wrap:wrap;margin-bottom:14px}.tag{font-size:12px;padding:3px 8px}.note{padding:11px 13px}.note p{font-size:14px}h2{font-size:20px}.meta{gap:3px 15px}.device strong{font-size:17px}.scenario{padding:11px 14px}.scenario .top{font-size:17px}.scenario .sub{margin-top:3px}.heading{margin:18px 0 10px}#choices{gap:8px;grid-template-columns:1fr;margin-bottom:12px}#conclusion{grid-template-columns:1fr;gap:12px;padding:18px}#summary{font-size:16px}.outcome{font-size:39px}.results{padding:16px 11px}.row{gap:12px;padding:12px}.row .rate .line{gap:2px 6px}.next{gap:4px 10px}.legend{font-size:13px;gap:8px 13px}.workflow,.flowBox h2{font-size:16px}.workflow li:not(:last-child):after{margin-left:9px}.workflow{gap:4px 10px}.guide,.hint{font-size:13px}}
+#choices{grid-template-columns:repeat(auto-fit,minmax(min(166px,100%),1fr));gap:7px}
+.scenario{padding:10px 12px}.scenario .top{font-size:15px}.scenario .sub{font-size:12px}
+.limits{display:grid;grid-template-columns:1.15fr 1fr 1fr 1fr 1fr;gap:14px;align-items:center;background:var(--card);padding:15px 19px;border:1px solid var(--light);border-radius:16px;margin:0 0 12px}
+.limits label{font-size:14px;color:var(--ink);font-weight:650}
+.limits select,.limits input[type=number]{display:block;width:100%;padding:8px 10px;margin-top:5px;font:inherit;color:var(--ink);background:#fafbf6;border-radius:7px;border:1px solid #acc9c0}
+.limits input[type=checkbox]{accent-color:var(--teal);vertical-align:middle;width:19px;height:19px}
+#candidate-note{margin:0 0 12px;color:#78401c;font-size:15px}
+@media(max-width:980px){.limits{grid-template-columns:1fr 1fr}.limits label:first-child{grid-column:1/-1}}
+@media(max-width:600px){#choices{grid-template-columns:1fr 1fr}.scenario .sub{display:none}.limits{gap:10px;padding:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="23" cy="27" r="20" fill="#fa9d47"/><path d="M23 6 Q26-2 42 1Q37 8 23 6" fill="#0b8c77"/><path d="M9 28h7l5-9 6 16 5-9h6" fill="none" stroke="#103c39" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>橘工<i></i>调参实验台</h1></div>
+<span id="origin" class="tag">离线报告</span>
+</header>
+<div class="note"><b>离线实验</b><p>输入目标和限制，使用 CSV 统计值即时复核。此页不调用模型、不连接设备、不写入参数。</p></div>
+<noscript>请在支持 JavaScript 的浏览器中打开这份离线报告。</noscript>
+<p id="err" role="alert" hidden></p>
+<main id="stage" hidden>
+<div class="device"><strong id="context"></strong><div id="meta" class="meta"></div></div>
+<div class="heading"><h2>你希望达到什么表现？</h2><p class="hint">可直接输入限制，也可从示例开始。</p></div>
+<div class="limits">
+<label>优先目标<select id="priority"><option value="tracking">减小跟踪误差</option><option value="headroom">多留指令余量</option><option value="tail">降低 P95 误差</option></select></label>
+<label>RMSE 上限<input id="errCap" type="number" min="0" step="any" max="1e15" placeholder="不限"></label>
+<label>峰值指令上限<input id="cmdCap" type="number" min="0" step="any" max="1e15" placeholder="不限"></label>
+<label>核对一个 Kp<input id="probe" type="number" min="0" step="any" max="1e15" placeholder="例如未测值"></label>
+<label><input id="avoid" type="checkbox"> 指令不触限</label></div>
+<p id="candidate-note" role="status" hidden></p>
+<div id="choices" role="group" aria-label="调试目标"></div>
+<section id="conclusion" aria-live="polite" aria-atomic="true">
+<div><div class="over" id="badge">本组数据的选择</div><div class="outcome" id="choice"></div></div>
+<div><div class="over" id="goal"></div><p id="summary"></p></div>
+<div class="next"><div class="over">下一步实验假设</div><b id="candidate"></b><p id="caution"></p></div>
+</section>
+<section class="results" aria-labelledby="tableHead">
+<div class="factHead"><h2 id="tableHead">各档表现</h2><div class="legend"><span>位置误差越小，跟得越准</span><span class="cmd">峰值越高，电流指令余量越少</span></div></div>
+<div class="line small"><span id="scale"></span><span id="threshold"></span></div>
+<div class="rows" id="rows"></div>
+<p class="guide" id="guide"></p>
+<details><summary id="trialLink">查看各次试验记录</summary>
+<div class="table"><table><thead><tr><th>试验编号</th><th>Kp</th><th>样本数</th><th>位置 RMSE</th><th>误差 P95</th><th>峰值电流指令</th><th>触限点数</th></tr></thead><tbody id="trials"></tbody></table></div>
+<p class="small" id="allowed"></p>
+</details>
+</section>
+</main>
+<section class="flowBox"><h2>MiniCPM-o 5 在线时如何协助调试</h2>
+<ol class="workflow"><li>听懂目标</li><li>查证据</li><li>对照约束</li><li>解释取舍</li><li>提议补测</li></ol>
+<footer>模型可以解释已有记录并提出下一次试验的方向。实际写参仍需操作者确认、控制板校验和独立回读。运动试验另行启动。</footer>
+</section>
+</div>
+<script type="application/json" id="review-data">{"dataset":{"device":"pitch2","condition":"slow_8000","unit":"counts","limit":4000,"allowed":[5,9,10,15,20],"synthetic":false,"trials":[{"id":"kp10","kp":10,"n":209,"rmse":1197.8270637454925,"p95":1871,"peak":3628,"hits":0},{"id":"kp20","kp":20,"n":205,"rmse":618.9695764618532,"p95":705,"peak":4000,"hits":2}]},"cases":[{"goal":"tracking","metric":"rmse","max_peak":null,"max_rmse":null,"avoid_limit":false,"min_repeats":1,"rows":[{"rmse":1197.8270637454925,"p95":1871,"peak":3628,"kp":10,"repeats":1,"hits":0,"samples":209,"reasons":[]},{"rmse":618.9695764618532,"p95":705,"peak":4000,"kp":20,"repeats":1,"hits":2,"samples":205,"reasons":[]}],"rule":"先满足全部限制，再最小化目标列。重复试验每个指标取最差值，hits 为触限样本数之和。","title":"优先跟准目标","status":"matched","selected":20,"next_kp":15,"summary":"符合限制的记录中，Kp 20 的位置 RMSE最低。RMSE 618.97 码，指令峰值 4000，触限 2 个采样点。每档仅一次，缺少重复验证。","tied":[]},{"goal":"tracking","metric":"rmse","max_peak":null,"max_rmse":null,"avoid_limit":true,"min_repeats":1,"rows":[{"rmse":1197.8270637454925,"p95":1871,"peak":3628,"kp":10,"repeats":1,"hits":0,"samples":209,"reasons":[]},{"rmse":618.9695764618532,"p95":705,"peak":4000,"kp":20,"repeats":1,"hits":2,"samples":205,"reasons":["电流指令触及上限 4000"]}],"rule":"先满足全部限制，再最小化目标列。重复试验每个指标取最差值，hits 为触限样本数之和。","title":"跟准且不触限","status":"matched","selected":10,"next_kp":15,"summary":"符合限制的记录中，Kp 10 的位置 RMSE最低。RMSE 1197.83 码，指令峰值 3628，触限 0 个采样点。每档仅一次，缺少重复验证。","tied":[]},{"goal":"headroom","metric":"peak","max_peak":null,"max_rmse":null,"avoid_limit":false,"min_repeats":1,"rows":[{"rmse":1197.8270637454925,"p95":1871,"peak":3628,"kp":10,"repeats":1,"hits":0,"samples":209,"reasons":[]},{"rmse":618.9695764618532,"p95":705,"peak":4000,"kp":20,"repeats":1,"hits":2,"samples":205,"reasons":[]}],"rule":"先满足全部限制，再最小化目标列。重复试验每个指标取最差值，hits 为触限样本数之和。","title":"多留指令余量","status":"matched","selected":10,"next_kp":15,"summary":"符合限制的记录中，Kp 10 的峰值指令最低。RMSE 1197.83 码，指令峰值 3628，触限 0 个采样点。每档仅一次，缺少重复验证。","tied":[]},{"goal":"tail","metric":"p95","max_peak":null,"max_rmse":null,"avoid_limit":false,"min_repeats":1,"rows":[{"rmse":1197.8270637454925,"p95":1871,"peak":3628,"kp":10,"repeats":1,"hits":0,"samples":209,"reasons":[]},{"rmse":618.9695764618532,"p95":705,"peak":4000,"kp":20,"repeats":1,"hits":2,"samples":205,"reasons":[]}],"rule":"先满足全部限制，再最小化目标列。重复试验每个指标取最差值，hits 为触限样本数之和。","title":"减少大误差","status":"matched","selected":20,"next_kp":15,"summary":"符合限制的记录中，Kp 20 的P95 误差最低。RMSE 618.97 码，指令峰值 4000，触限 2 个采样点。每档仅一次，缺少重复验证。","tied":[]},{"goal":"tracking","metric":"rmse","max_peak":null,"max_rmse":800,"avoid_limit":true,"min_repeats":1,"rows":[{"rmse":1197.8270637454925,"p95":1871,"peak":3628,"kp":10,"repeats":1,"hits":0,"samples":209,"reasons":["RMSE 超过 800 的限制"]},{"rmse":618.9695764618532,"p95":705,"peak":4000,"kp":20,"repeats":1,"hits":2,"samples":205,"reasons":["电流指令触及上限 4000"]}],"rule":"先满足全部限制，再最小化目标列。重复试验每个指标取最差值，hits 为触限样本数之和。","title":"误差与触限都要管","status":"no_match","selected":null,"next_kp":15,"summary":"没有已测档位同时满足所有要求。保留原约束，先补足证据。","tied":[]},{"goal":"tracking","metric":"rmse","max_peak":null,"max_rmse":null,"avoid_limit":false,"min_repeats":2,"rows":[{"rmse":1197.8270637454925,"p95":1871,"peak":3628,"kp":10,"repeats":1,"hits":0,"samples":209,"reasons":["只有 1 次记录，至少需 2 次"]},{"rmse":618.9695764618532,"p95":705,"peak":4000,"kp":20,"repeats":1,"hits":2,"samples":205,"reasons":["只有 1 次记录，至少需 2 次"]}],"rule":"先满足全部限制，再最小化目标列。重复试验每个指标取最差值，hits 为触限样本数之和。","title":"至少两次验证","status":"no_match","selected":null,"next_kp":null,"summary":"没有已测档位同时满足所有要求。保留原约束，先补足证据。","tied":[]}]}</script>
+<script>
+'use strict';
+(()=>{
+const $=id=>document.getElementById(id);
+const val=(v,defaultText='—')=>typeof v==='number'&&Number.isFinite(v)?String(v):typeof v==='string'&&v.trim()?v:defaultText;
+const num=v=>typeof v==='number'&&Number.isFinite(v);
+const put=(id,text)=>{$(id).textContent=text};
+function add(parent,tag,cs='',txt){
+ const el=document.createElement(tag);
+ if(cs)el.className=cs;
+ if(txt!==undefined)el.textContent=txt;
+ parent.appendChild(el);return el
+}
+function broken(text){$('stage').hidden=true;$('err').hidden=false;put('err',text)}
+try{
+ const data=JSON.parse($('review-data').textContent);
+ const ds=data.dataset, cases=data.cases;
+ if(!ds||!Array.isArray(ds.trials)||!Array.isArray(cases)||!cases.length){broken('当前没有可供比较的场景，请检查输入数据并重新生成报告。');return}
+ const trials=ds.trials, unit=ds.unit==='counts'?'码':val(ds.unit,''),known=new Set(trials.map(r=>r.kp));
+ const max=(key,start)=>cases.reduce((a,c)=>(Array.isArray(c.rows)?c.rows:[]).reduce((p,r)=>num(r[key])?Math.max(p,r[key]):p,a),start);
+ const ceiling=num(ds.limit)&&ds.limit>0?ds.limit:null;
+ const xmax=max('rmse',0)||1,ymax=max('peak',ceiling||0)||1;
+ const context=val(ds.device,'未指定设备')+'  /  '+val(ds.condition,'未指定工况');
+ put('origin',ds.synthetic===true?'合成样例 · 非实测':ds.synthetic===false?'实测记录 · 离线复核':'导入记录 · 离线复核');
+ $('origin').classList.toggle('synthetic',ds.synthetic===true);
+ put('context',context);
+ for(const [name,v] of [['已有记录',known.size+' 档'],['试验',trials.length+' 次'],['位置单位',unit||'未标注'],['电流指令限幅',val(ds.limit,'未提供')]]){
+ const el=add($('meta'),'span','',name);add(el,'b','',v)
+ }
+ put('scale','同一指标共用从零起算的标尺。位置误差单位为'+(unit||'数据集原单位')+'，电流指令保留原值。');
+ put('guide','RMSE 是整段位置误差的均方根值，大偏差对它的影响更大。P95 表示约 95% 的绝对误差没有超过这个值。电流指令不能直接当作实测电流或耗电量。结论仅适用于这里的工况。');
+ put('trialLink','查看 '+trials.length+' 次试验的原始统计');
+ put('allowed',Array.isArray(ds.allowed)&&ds.allowed.length?'配置允许的 Kp 档位为 '+ds.allowed.map(v=>val(v)).join('、')+'。允许的档位未必已经做过试验。':'数据中未提供允许档位清单。');
+ for(const r of trials){const tr=add($('trials'),'tr');for(const k of ['id','kp','n','rmse','p95','peak','hits'])add(tr,'td','',k==='rmse'&&num(r[k])?String(Number(r[k].toPrecision(6))):val(r[k]))}
+ function constraints(c){
+ const text=[];
+ if(num(c.max_rmse))text.push('RMSE ≤ '+c.max_rmse+' '+unit);
+ if(num(c.max_peak))text.push('峰值 ≤ '+c.max_peak);
+ if(num(c.min_repeats)&&c.min_repeats>1)text.push('至少 '+c.min_repeats+' 次');
+ if(c.avoid_limit)text.push('不触及限幅');
+ return text.join('  ·  ')||'沿用当前工况的约束'
+ }
+ const buttons=cases.map((c,i)=>{
+ const b=add($('choices'),'button','scenario');b.type='button';
+ add(b,'span','top',val(c.title,'目标 '+(i+1)));add(b,'span','sub',constraints(c));
+ b.addEventListener('click',()=>render(i));return b
+ });
+ function measure(parent,v,peak,hits){
+ const box=add(parent,'div',peak?'rate peak':'rate');
+ add(box,'span','mobileKey',peak?'峰值指令':'位置 RMSE');
+ const ln=add(box,'div','line');add(ln,'strong','',val(num(v)?Number(v.toPrecision(6)):v));
+ if(peak&&num(hits))add(ln,'span','detail',hits+' 点触限');
+ const bar=add(box,'div','track');bar.setAttribute('aria-hidden','true');
+ add(bar,'span').style.width=(num(v)?Math.max(0,Math.min(1,v/(peak?ymax:xmax)))*100:0)+'%';
+ if(peak&&ceiling!==null)add(bar,'i','limit').style.left='calc('+(100*ceiling/ymax)+'% - 1px)'
+ }
+ function render(i,computed){
+ const c=computed||cases[i],matched=c.status==='matched'&&num(c.selected);
+ if(!computed){
+    active=i;
+    $('priority').value=c.goal;
+    $('errCap').value=c.max_rmse??'';
+    $('cmdCap').value=c.max_peak??'';
+    $('avoid').checked=!!c.avoid_limit;
+    $('conclusion').hidden=false;$('rows').parentElement.hidden=false;
+ }
+ showProbe(c);
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ $('conclusion').classList.toggle('empty',!matched);
+ put('badge',matched?'符合条件的已测档位':'按当前条件筛选');
+ put('choice',matched?'Kp '+c.selected:c.status==='no_match'?'没有符合的档位':c.status==='tie'?'多档并列':'暂无可用结论');
+ put('goal',val(c.title,'当前目标')+'  /  取舍依据');
+ put('summary',val(c.summary,matched?'请按下表核对各档数据和约束。':'请检查约束和已有试验范围。'));
+ const next=num(c.next_kp);put('candidate',next?'补测 Kp '+c.next_kp:'暂无补测档位');
+ put('caution',next?'相邻实测档位在误差和指令余量上各有优势。中间档未测，仅用于检验能否兼顾，不能据此写入。':c.min_repeats>1?'需要独立试验，重复导入同一份记录不计数。':'结论限于已有记录，不能据此推断全局最优。');
+ const rows=Array.isArray(c.rows)?c.rows:[];
+ const el=$('rows');el.replaceChildren();
+ put('threshold',ceiling!==null?'橙色条上的竖线标示指令限幅 '+ceiling+'。':'本组未提供电流指令限幅。');
+ if(rows.length===0){add(el,'p','small','此目标没有可展示的档位。');return}
+ const head=add(el,'div','row head');head.setAttribute('aria-hidden','true');
+ for(const h of ['参数档位','位置 RMSE','峰值电流指令','误差 P95','约束核对'])add(head,'span','',h);
+ for(const r of rows){
+ const reasons=Array.isArray(r.reasons)?r.reasons.filter(s=>typeof s==='string'&&s.trim()):[];
+ const picked=matched&&r.kp===c.selected;
+ const box=add(el,'article','row'+(picked?' picked':reasons.length?' held':''));
+ const score=add(box,'div');add(score,'h3','','Kp '+val(r.kp));
+ if(num(r.repeats))add(score,'span','detail',r.repeats+' 次试验');
+ measure(box,r.rmse,false);measure(box,r.peak,true,r.hits);
+ const p=add(box,'div','p95');add(p,'span','mobileKey','误差 P95');add(p,'strong','',val(r.p95));
+ const status=add(box,'div','state');
+ add(status,'b','',picked?'本次选中':reasons.length?'未通过':matched?'符合条件，未选中':'未选中');
+ if(reasons.length){const ul=add(status,'ul');for(const text of reasons)add(ul,'li','',text)}
+ }
+ }
+ let active=0;
+ function showProbe(c){
+   const msg=$('candidate-note'), probe=$('probe');
+   msg.hidden=!probe.value && !probe.validity.badInput;
+   if(msg.hidden)return;
+   if(!probe.validity.valid){msg.textContent='请输入非负、有限的 Kp。';return}
+   const k=probe.valueAsNumber, item=c.rows.find(r=>r.kp===k);
+   const reason=!ds.allowed.includes(k)?'超出当前配置的分析范围。':!item?'尚无实测记录，不能推断误差或电流指令。':
+     item.reasons.length?item.reasons.join('，')+'。':k===c.selected?'有实测依据，符合当前目标。':
+     (c.tied||[]).includes(k)?'与其他档位并列。':'满足硬限制，但另有实测档位更符合目标。';
+   msg.textContent='核对 Kp '+k+'  ·  '+reason;
+ }
+ function custom(){
+    const fields=[$('errCap'),$('cmdCap')];
+    const valid=fields.every(e=>e.validity.valid);
+    $('conclusion').hidden=!valid;
+    $('rows').parentElement.hidden=!valid;
+    if(!valid){$('candidate-note').hidden=false;put('candidate-note','上限必须为非负、有限的数值。');return}
+    const [er,pk]=fields.map(e=>e.value===''?null:e.valueAsNumber);
+    const goal=$('priority').value,avoid=$('avoid').checked;
+    const metric={tracking:'rmse',headroom:'peak',tail:'p95'}[goal];
+    const rows=cases[0].rows.map(old=>{
+       const r={...old,reasons:[]};
+       if(avoid&&(r.hits||r.peak>=ds.limit))r.reasons.push('指令触及上限 '+ds.limit);
+       if(pk!==null&&r.peak>pk)r.reasons.push('峰值指令超过 '+pk);
+       if(er!==null&&r.rmse>er)r.reasons.push('RMSE 超过 '+er);
+       return r;
+    });
+    const eligible=rows.filter(r=>!r.reasons.length), min=Math.min(...eligible.map(r=>r[metric]));
+    const top=eligible.filter(r=>r[metric]===min);
+    const best=top.length===1?top[0]:null;
+    let gap=null,score=null;
+    for(let i=1;i<rows.length;i++){
+      const a=rows[i-1], b=rows[i], err=metric==='p95'?'p95':'rmse';
+      if((a[err]-b[err])*(a.peak-b.peak)>=0)continue;
+      for(const k of ds.allowed){
+        if(!(a.kp<k&&k<b.kp))continue;
+        const rank=[Number(Boolean(a.reasons.length)===Boolean(b.reasons.length)),a.kp-b.kp,Math.abs(2*k-a.kp-b.kp),k];
+        if(!score||rank.some((v,n)=>v<score[n]&&rank.slice(0,n).every((x,j)=>x===score[j]))){score=rank;gap=k}
+      }
+    }
+    const summary=best?'符合限制的 '+eligible.length+' 档中，Kp '+best.kp+' 在当前目标上领先。RMSE '+Number(best.rmse.toPrecision(6))+' '+unit+'，峰值指令 '+best.peak+'，触限 '+best.hits+' 个点。':top.length?'多个档位并列，请补充取舍标准。':'没有档位同时满足全部限制，请核对下方原因。';
+    const result={goal,rows,title:'自定义目标',selected:best?best.kp:null,status:best?'matched':top.length?'tie':'no_match',tied:top.map(r=>r.kp),next_kp:gap,summary};
+    active=-1;render(-1,result);
+ }
+ for(const id of ['priority','errCap','cmdCap','avoid'])$(id).addEventListener('input',custom);
+ $('probe').addEventListener('input',()=>active===-1?custom():showProbe(cases[active]));
+ render(0);$('stage').hidden=false;
+}catch(e){broken('无法读取工具结果。请检查本地数据文件，再重新生成报告。')}
+})();
+</script>
+</body></html>

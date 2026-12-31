@@ -11,7 +11,8 @@
 </div></header>
 <main class="wrap">
  <div class="head"><h1>让调试，从一句话开始。</h1><span id="badge" role="status"><b></b><span id="status">准备中</span></span><div class="spacer"></div><span class="clock" id="time"></span></div>
- <p class="deliveryline">与松果 CAM 共享对话、画面和参数回读。 <a href="/twin/demo.html" target="_blank" rel="noopener">查看离线实测对照</a></p>
+ <p class="deliveryline">与松果 CAM 共享对话、画面和参数回读。 <a href="/twin/demo.html" target="_blank" rel="noopener">查看离线实测对照</a>　<a href="/twin/review.html" target="_blank" rel="noopener">打开调参实验台</a></p>
+ <p id="reviewTrail" class="deliveryline" role="status" hidden></p>
  <section class="layout">
  <div id="monitor">
   <div id="screen">
@@ -126,6 +127,7 @@
 <li><strong>让 CAM 停在系统首页。</strong>确保已配对，和电脑处在原来的网络，镜头前没有隐私信息。在网页选择时长，点「连接橘工，进入对话」。</li>
 <li><strong>在 CAM 上点「开启镜头和麦克风」。</strong>也可以点网页上的同名按钮。语音和取景由 CAM 提供。网页看到自己的实物画面及「可以说话」再开口。</li>
 <li><strong>边说边切页。</strong>从板端滑动或点底栏，也可以在网页选页。可问三五零八的速度原始值、两档实测结果和当前 RAM 参数。</li>
+<li><strong>先分析，再决定。</strong>试问「跟踪优先，但电流指令不能触顶，现有证据够吗？」页面只在收到实际工具事件时显示核对记录。自定义数据模式禁用实车直连和提案。</li>
 <li><strong>提议调整 Kp。</strong>直连就绪后，对橘工说「提议把 Kp 改为 9」，也可在网页「调试」页提出 5、9、10、15 或 20。模型只能提案。请核对网页上的原值和新值，只有点「确认写入 RAM」才会提交。可拒绝或等待过期。以板端回读为准。</li>
 <li><strong>点「结束对话」后等恢复确认。</strong>返回准备页后可断开直连。关闭或隐藏网页会结束对话。请勿同时使用其他相机程序。</li></ol>
 <p>本阶段为停机调参，改参不启动动作。此版本不含动作测试程序。Ki 固定为 0.016，Kd 固定为 0。CAM 地址 192.0.2.10 仅为示例。无需手动打开 Harness。</p></dialog>

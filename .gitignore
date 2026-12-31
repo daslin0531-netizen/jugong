@@ -34,3 +34,19 @@ camera_frames/
 *.ppk
 *.bak_*
 .ssh/
+# Personal devices and mechanical assemblies
+*.urdf
+*.xacro
+*.dae
+*.step
+*.stp
+*.sldasm
+*.sldprt
+*.fbx
+*.blend
+*.3mf
+*.usd*
+profiles/private*/
+profiles/*.local.json
+!/docs/tuning-lab.png
+review-new.html

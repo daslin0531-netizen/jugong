@@ -1,0 +1,42 @@
+{
+  "device": "demo_slider",
+  "condition": "synthetic_step",
+  "unit": "mm",
+  "limit": 100,
+  "allowed": [
+    0.4,
+    0.8,
+    1.25
+  ],
+  "synthetic": true,
+  "precision": 3,
+  "columns": {
+    "time": "elapsed_s",
+    "target": "goal_mm",
+    "actual": "measured_mm",
+    "effort": "current_cmd",
+    "kp": "gain",
+    "device": "rig",
+    "condition": "scenario"
+  },
+  "fixed": {
+    "source": "synthetic"
+  },
+  "trials": [
+    {
+      "id": "low",
+      "kp": 0.4,
+      "file": "profiles/example/low.csv"
+    },
+    {
+      "id": "mid",
+      "kp": 0.8,
+      "file": "profiles/example/mid.csv"
+    },
+    {
+      "id": "high",
+      "kp": 1.25,
+      "file": "profiles/example/high.csv"
+    }
+  ]
+}

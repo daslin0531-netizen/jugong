@@ -37,6 +37,9 @@ def website():
                 files[f'/idle/{i}.png']=('image/png',buf.getvalue())
         files['/timing.json']=('application/json',dump(pack.spec['delays'][0]))
     files['/twin/demo.html']=('text/html; charset=utf-8',(ROOT/'web'/'twin'/'demo.html').read_bytes())
+    from review import make_page
+    data=link.trial_snapshot(link.CUSTOM_PROFILE)
+    files['/twin/review.html']=('text/html; charset=utf-8',make_page(data).encode('utf8'))
     return files
 
 class Evidence:
@@ -135,6 +138,7 @@ class Visit:
             tm,page,state,ok,origin,reply,changes=m[1]
             if page!=self.last_page:self.log('WEB_PAGE',page);self.last_page=page
             d.update(elapsed=tm,page=page,voice=state,voiceOk=ok,origin=origin,reply=reply if visible else '',changes=changes)
+        if visible and fresh and meta:d['review']=list(getattr(a,'review_steps',()))
         if visible and fresh and f[0]>self.ack:
             if self.first is None:self.first=t
             self.sent={i:v for i,v in self.sent.items() if t-v<1.3}
@@ -151,7 +155,7 @@ class Studio:
         self.owner_seen=0
         self.gains=link.verified_assets()
     def tune_allowed(self,v):
-        return (self.visit is v and v.tab==self.direct.owner and not v.done
+        return (not link.analysis_only() and self.visit is v and v.tab==self.direct.owner and not v.done
             and bool(v.s.begin) and v.s.ready and v.allowed and not v.s.terminal and not v.s.stop.is_set()
             and now()-v.visible<1.3 and now()-v.ack_at<1.3)
     def handle(self,q):
@@ -160,6 +164,8 @@ class Studio:
             t=now();self.last=t;self.used=True
             act=q.get('act');tab=q['tab'];v=self.visit
             if self.direct.owner==tab and q.get('visible') is True:self.owner_seen=t
+            if link.analysis_only() and act in ('link','offer','apply','reject'):
+                return 403,dict(ok=False,reason='analysis_only')
             if act in ('link','unlink'):
                 if q.get('visible') is not True or q.get('sid') or v and not v.done:return 409,{}
                 if self.direct.owner not in (None,tab):return 403,{}
@@ -257,8 +263,10 @@ class Handler(BaseHTTPRequestHandler):
             q=json.loads(self.rfile.read(n))
             status,d=self.server.app.handle(q)
             if status==200 and q.get('act') in ('pulse','open'):
-                d['car']=self.server.app.car.snapshot()
-                d['tune']=self.server.app.direct.state(q['tab'])
+                d['analysisOnly']=link.analysis_only()
+                if not d['analysisOnly']:
+                    d['car']=self.server.app.car.snapshot()
+                    d['tune']=self.server.app.direct.state(q['tab'])
             body=dump(d)
         except (ValueError,TypeError,RecursionError):
             self.close_connection=True;return self.respond(400)
@@ -284,7 +292,7 @@ def serve(server):
         app=server.app
         last=None
         while not app.quit:
-            if app.used and now()-app.last<4:
+            if not link.analysis_only() and app.used and now()-app.last<4:
                 app.car.poll()
                 s=app.car.snapshot()
                 v=app.visit

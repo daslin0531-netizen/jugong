@@ -316,6 +316,11 @@ async function draw(d,start){
 }
 function show(d,start=performance.now()){
  phase=d.phase;
+ const trace=visible()&&d.phase==='live'&&Array.isArray(d.review)?d.review.join('    →    '):'';
+ const label=d.analysisOnly?'自定义数据 · 只读分析，已禁用实车连接和写入':'';
+ display('direct',!d.analysisOnly);
+ display('reviewTrail',!!(trace||label));
+ put('reviewTrail',[label,trace&&'本次工具记录    '+trace].filter(Boolean).join('    /    '));
  telemetry(visible()?d.car:{reason:'hidden'},start);
  readTune(visible()?d.tune:null,start);
  if(d.gains)gains=d.gains;

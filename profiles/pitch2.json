@@ -1,0 +1,51 @@
+{
+  "device": "pitch2",
+  "condition": "slow_8000",
+  "unit": "counts",
+  "limit": 4000,
+  "allowed": [
+    5,
+    9,
+    10,
+    15,
+    20
+  ],
+  "synthetic": false,
+  "precision": 1,
+  "columns": {
+    "time": "tick",
+    "target": "p2_pt",
+    "actual": "pos",
+    "effort": "p2_cur",
+    "kp": "kp",
+    "state": "state"
+  },
+  "active": [
+    "1",
+    "2",
+    "3"
+  ],
+  "fixed": {
+    "fw": "5"
+  },
+  "trials": [
+    {
+      "id": "kp10",
+      "kp": 10,
+      "file": "motion_visible_20261231_131619/motion_kp10.csv",
+      "fixed": {
+        "ver": "0"
+      },
+      "sha256": "e0ef2add991245724520574da5c4db6b332a8b70a54e2be4605ba91993ad22d5"
+    },
+    {
+      "id": "kp20",
+      "kp": 20,
+      "file": "motion_visible_20261231_131619/motion_kp20.csv",
+      "fixed": {
+        "ver": "1"
+      },
+      "sha256": "9b15ea8c1314095e5773fc8bc4294981cf2b255a1848b7f5838158c822bc6c6e"
+    }
+  ]
+}

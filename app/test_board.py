@@ -463,7 +463,8 @@ class BoardTest(unittest.TestCase):
         tools=cfg['tools']['custom']['http']
         self.assertEqual([x['name'] for x in tools],
                          ['get_pitch2_source','get_arm_state','get_waveform_features',
-                          'get_pitch2_v5_results','get_pitch2_runtime','propose_pitch2_kp','show_reply'])
+                          'get_pitch2_v5_results','get_pitch2_runtime','propose_pitch2_kp',
+                          'inspect_tuning_trials','screen_tuning_trials','audit_tuning_candidate','show_reply'])
         for tool in tools[:-1]:self.assertTrue(tool['url'].startswith('http://127.0.0.1:33200/'))
         self.assertEqual(tools[3]['parameters']['properties'],{})
         self.assertEqual(tools[4]['parameters']['properties'],{})
