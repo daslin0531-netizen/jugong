@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>橘工 · 机器人调试工作台</title>
+<link rel="icon" href="/paw.svg"><link rel="stylesheet" href="/studio.css"><script src="/studio.js" defer></script>
+</head>
+<body>
+<header><div class="wrap top">
+ <div class="brand"><img src="/paw.svg" alt="" width="36" height="36">橘工 <small>V3</small></div><span class="divider"></span><span class="prod">机器人调试伙伴</span>
+ <div class="spacer"></div><span id="carBadge" class="offline"><i data-icon="car"></i><span id="carStatus" role="status">等待实车数据</span></span><button id="help" class="soft"><i data-icon="help"></i>使用说明</button>
+</div></header>
+<main class="wrap">
+ <div class="head"><h1>让调试，从一句话开始。</h1><span id="badge" role="status"><b></b><span id="status">准备中</span></span><div class="spacer"></div><span class="clock" id="time"></span></div>
+ <p class="deliveryline">与松果 CAM 共享对话、画面和参数回读。 <a href="/twin/demo.html" target="_blank" rel="noopener">查看离线实测对照</a></p>
+ <section class="layout">
+ <div id="monitor">
+  <div id="screen">
+   <div id="view">
+    <div id="idle"><img id="mascot" src="/idle/0.png" alt="橘工状态图标"></div>
+    <canvas id="picture" width="512" height="384" hidden></canvas>
+    <div class="angle tl"></div><div class="angle tr"></div><div class="angle bl"></div><div class="angle br"></div>
+    <div class="hud"><span><i data-icon="cam"></i>松果 CAM</span><span id="fps">待机</span></div>
+    <div id="hint" hidden></div>
+    <button id="zoom" aria-label="放大取景" title="放大取景"><i data-icon="zoom"></i></button>
+   </div>
+   <div id="words"><strong><b></b><span id="kind">橘工</span></strong><div id="reply" aria-live="polite">开启对话后，这里会显示橘工的回答。</div></div>
+   <section id="drive" aria-label="Pitch2 只读反馈">
+    <div class="reading"><div>Pitch2 · 3508</div><div class="readingMain"><strong id="speedRaw">—</strong><span>速度原始值</span></div></div>
+    <div id="trace">
+     <div id="graphHead"><span><i data-icon="pulse"></i> 反馈波形</span><span id="traceSpan">p2_v</span></div>
+     <div id="graph">
+      <svg id="speedWave" viewBox="0 0 500 56" preserveAspectRatio="none" role="img" aria-label="等待 3508 反馈">
+       <path id="traceArea" fill="#64dfc51a" />
+       <path id="traceLine" fill="none" stroke="#68e3c5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+      </svg>
+      <div id="traceMessage">等待直连实车</div>
+     </div>
+    </div>
+   </section>
+  </div>
+  <nav id="nav" aria-label="松果 CAM 页面">
+   <button data-page="0" class="on"><i data-icon="chat"></i>助手</button>
+   <button data-page="1"><i data-icon="tune"></i>调试</button>
+   <button data-page="2"><i data-icon="eye"></i>视觉</button>
+   <button data-page="3"><i data-icon="pulse"></i>诊断</button>
+   <button data-page="4"><i data-icon="device"></i>设备</button>
+  </nav>
+ </div>
+ <aside>
+  <div id="setup" class="section">
+    <div class="eyebrow"><i data-icon="tune"></i>Pitch2 · 停机调参</div>
+    <h2>连接设备</h2>
+    <section id="direct" aria-label="无线直连">
+      <div class="directHead">
+        <div><strong id="ramState">等待直连状态</strong><div>192.0.2.20:1234</div></div>
+        <button id="link" type="button" disabled><i data-icon="link"></i>直连实车</button>
+        <button id="unlink" type="button" hidden>断开直连</button>
+      </div>
+      <div>独占连接，请先断开 4311。看波形无需开 CAM。</div>
+      <div id="linkNote" role="status" hidden></div>
+    </section>
+    <p>请让 CAM 和电脑接入同一网络。请让 CAM 停在系统首页。此副本从电脑发起会话。</p>
+    <div class="option"><label>对话时长上限</label>
+    <div class="seg" id="length"><button data-n="95">95 秒</button><button class="pick" data-n="300">5 分钟</button><button data-n="900">15 分钟</button></div></div>
+    <input type="checkbox" id="mirror" hidden disabled>
+    <div class="notice"><i data-icon="lock"></i><div>打开程序只会切换 CAM 首页。开启镜头和麦克风后，语音、画面、3508 查询结果和 Kp 提议值会发往 api.modelbest.cn，由 MiniCPM-o 5 处理。</div></div>
+    <label class="check" id="confirm" hidden><input id="checked" type="checkbox">我已确认 CAM 在首页、采集已关闭</label>
+    <button id="open" class="primary push" disabled>连接橘工，进入对话<i data-icon="arrow"></i></button>
+  </div>
+  <div id="pre" class="section" hidden>
+    <div class="eyebrow"><i data-icon="link"></i>双端连接</div>
+    <h2 id="stage"></h2>
+    <p id="instruction"></p>
+    <div class="checklist"><div id="s1">连接已配对的松果 CAM</div><div id="s2">在板上开启镜头和麦克风</div><div id="s3">检查语音、画面和网页显示</div></div>
+    <div class="notice" id="lobbyInfo" hidden><i data-icon="lock"></i><div>请避开旁人和隐私。开启后，语音、画面、3508 查询结果和 Kp 提议值会发往 api.modelbest.cn，由 MiniCPM-o 5 处理。只看波形可取消返回。</div></div>
+    <button id="begin" class="alt" hidden>从网页开启镜头和麦克风</button>
+  </div>
+  <div id="tools" class="section" hidden>
+    <div class="eyebrow" id="tag"></div><h2 id="pageTitle"></h2>
+    <div id="panel"></div>
+    <div class="metrics" id="metrics"></div>
+    <div id="offers" hidden>
+      <div>只生成提案，需在网页确认后才写入 RAM。</div>
+      <div class="pair">
+        <button id="offer5" type="button" disabled>提议 Kp = 5</button>
+        <button id="offer9" type="button" disabled>提议 Kp = 9</button>
+        <button id="offer10" type="button" disabled>提议 Kp = 10</button>
+        <button id="offer15" type="button" disabled>提议 Kp = 15</button>
+        <button id="offer20" type="button" disabled>提议 Kp = 20</button>
+      </div>
+    </div>
+    <div class="footnote" id="bench"></div>
+  </div>
+  <section id="proposal" class="section" hidden aria-labelledby="reviewTitle">
+    <div class="eyebrow"><i data-icon="tune"></i>Pitch2 · 3508 速度环</div>
+    <h2 id="reviewTitle">确认 Kp 提案</h2>
+    <div class="review">
+      <div id="expiry"></div>
+      <div class="change">
+       <div>当前 RAM<strong id="fromKp">—</strong></div>
+       <i data-icon="arrow"></i>
+       <div>提议 Kp<strong id="toKp">—</strong></div>
+      </div>
+      <div id="reviewVersion"></div>
+    </div>
+    <p>仅写入本次运行的 RAM；写入要求停机。改参本身不启动动作，此版本不含动作测试程序。Ki 固定为 0.016，Kd 固定为 0。</p>
+    <div class="pair">
+      <button id="reject" type="button" disabled>拒绝提案</button>
+      <button id="apply" type="button" disabled>确认写入 RAM</button>
+    </div>
+  </section>
+  <div id="tuneStatus" role="status" hidden></div>
+  <div id="end" class="section" hidden>
+    <div class="eyebrow"><i data-icon="check"></i>本次会话</div>
+    <h2 id="result"></h2><p id="resultText"></p><div class="metrics" id="stats"></div>
+    <form id="feedback" hidden></form>
+    <button id="next" class="primary push">返回准备页<i data-icon="arrow"></i></button>
+  </div>
+  <button id="stop" class="stop" hidden>结束对话</button>
+ </aside>
+ </section>
+ <footer><span><i data-icon="shield"></i>本机不保存音视频和字幕</span><span id="tip">音频由松果 CAM 采集和播放</span></footer>
+</main>
+<dialog id="guide"><div class="head"><h2>怎么和橘工对话</h2><button id="close" aria-label="关闭">×</button></div>
+<ol><li><strong>独立直连实车。</strong>先断开 4311 和其他占用此连接的程序，再点「直连实车」。连续收到有效反馈才显示速度原始值，0 表示读到零，横线表示暂不可用。波形按板端时间从左到右，最多显示最近 8 秒。可不接车，单独使用 CAM。</li>
+<li><strong>让 CAM 停在系统首页。</strong>确保已配对，和电脑处在原来的网络，镜头前没有隐私信息。在网页选择时长，点「连接橘工，进入对话」。</li>
+<li><strong>在 CAM 上点「开启镜头和麦克风」。</strong>也可以点网页上的同名按钮。语音和取景由 CAM 提供。网页看到自己的实物画面及「可以说话」再开口。</li>
+<li><strong>边说边切页。</strong>从板端滑动或点底栏，也可以在网页选页。可问三五零八的速度原始值、两档实测结果和当前 RAM 参数。</li>
+<li><strong>提议调整 Kp。</strong>直连就绪后，对橘工说「提议把 Kp 改为 9」，也可在网页「调试」页提出 5、9、10、15 或 20。模型只能提案。请核对网页上的原值和新值，只有点「确认写入 RAM」才会提交。可拒绝或等待过期。以板端回读为准。</li>
+<li><strong>点「结束对话」后等恢复确认。</strong>返回准备页后可断开直连。关闭或隐藏网页会结束对话。请勿同时使用其他相机程序。</li></ol>
+<p>本阶段为停机调参，改参不启动动作。此版本不含动作测试程序。Ki 固定为 0.016，Kd 固定为 0。CAM 地址 192.0.2.10 仅为示例。无需手动打开 Harness。</p></dialog>
+</body></html>

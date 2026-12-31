@@ -1,0 +1,113 @@
+{
+  "states": [
+    "idle",
+    "listening",
+    "thinking",
+    "speaking",
+    "happy",
+    "error",
+    "offline",
+    "sleeping"
+  ],
+  "timeout": 5000,
+  "delays": [
+    [
+      500,
+      500,
+      500,
+      500,
+      500,
+      500
+    ],
+    [
+      500,
+      500,
+      500,
+      500,
+      500,
+      500
+    ],
+    [
+      500,
+      500,
+      500,
+      500,
+      500,
+      500
+    ],
+    [
+      500,
+      500,
+      500,
+      500,
+      500,
+      500
+    ],
+    [
+      500,
+      500,
+      500,
+      500,
+      500,
+      500
+    ],
+    [
+      500,
+      500,
+      500,
+      500,
+      500,
+      500
+    ],
+    [
+      500,
+      500,
+      500,
+      500,
+      500,
+      500
+    ],
+    [
+      500,
+      500,
+      500,
+      500,
+      500,
+      500
+    ]
+  ],
+  "transitions": {
+    "ready": {
+      "offline": "idle"
+    },
+    "listen": {
+      "idle": "listening",
+      "happy": "listening",
+      "listening": "listening",
+      "thinking": "listening",
+      "speaking": "listening"
+    },
+    "think": {
+      "listening": "thinking"
+    },
+    "speak": {
+      "listening": "speaking",
+      "thinking": "speaking"
+    },
+    "finish": {
+      "listening": "idle",
+      "thinking": "idle",
+      "speaking": "idle"
+    },
+    "interrupt": {
+      "listening": "idle",
+      "thinking": "idle",
+      "speaking": "idle"
+    },
+    "praise": {
+      "listening": "happy",
+      "thinking": "happy",
+      "speaking": "happy"
+    }
+  }
+}
